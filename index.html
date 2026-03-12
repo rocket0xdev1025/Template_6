@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>KOMARI</title>
+    <meta charset="UTF-8" />
+    <meta name="format-detection" content="telephone=no" />
+    <style>
+      @keyframes rotate {
+        0% {
+          transform: translate(0, 47.5%) rotate(0);
+        }
+
+        100% {
+          transform: translate(0, 47.5%) rotate(360deg);
+        }
+      }
+
+      @keyframes rotate-2 {
+        0% {
+          transform: translate(0, 47.5%) rotate(-10deg);
+        }
+
+        100% {
+          transform: translate(0, 47.5%) rotate(10deg);
+        }
+      }
+
+      @keyframes scale {
+        0% {
+          transform: translate(0, 47.5%) rotate(0) scaleY(1);
+        }
+
+        30% {
+          transform: translate(0, 47.5%) rotate(0) scaleY(3);
+        }
+
+        100% {
+          transform: translate(0, 47.5%) rotate(0) scaleY(0.5);
+        }
+      }
+
+      @keyframes scale-2 {
+        0% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+
+        75% {
+          transform: translate(-50%, -50%) scale(2);
+        }
+
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+
+      @keyframes down {
+        0% {
+          top: 0;
+        }
+
+        99% {
+          top: 100%;
+        }
+
+        100% {
+          top: 100%;
+          display: none;
+        }
+      }
+
+      .loader-box {
+        position: fixed;
+        z-index: 100;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgb(207, 131, 16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .loader-box::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        background-color: #000;
+        border-radius: 50%;
+        transform-origin: center;
+        animation: scale-2 1s ease infinite;
+      }
+
+      .loaded .loader-box::before {
+        animation: none;
+      }
+
+      .loader {
+        position: relative;
+        z-index: 2;
+        transform: translate(0, 47.5%) rotate(0);
+        transform-origin: center 6px;
+      }
+
+      .loader img {
+        width: 200px;
+      }
+
+      .loaded .loader {
+        animation: rotate 1s ease-in 0.3s, scale 1s ease 1.3s forwards;
+      }
+
+      .loaded .loader-box {
+        animation: down 0.6s ease 1.6s forwards;
+      }
+
+      /* ===== GALLERY ===== */
+      .gallery {
+        position: relative;
+        z-index: 3;
+        background-color: #faf4e1;
+        padding: 3rem 0 4rem;
+      }
+
+      .gallery__container {
+        max-width: 79.375rem;
+        margin: 0 auto;
+        padding: 0 0.9375rem;
+      }
+
+      .gallery__title {
+        font-family: "Luckiest Guy", cursive;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 400;
+        color: #070707;
+        line-height: 1;
+        margin-bottom: 1.75rem;
+        text-align: center;
+        letter-spacing: 0.02em;
+      }
+
+      /* Desktop: 3 kolom */
+      .gallery__grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+
+      /* Tablet: 2 kolom */
+      @media (max-width: 900px) {
+        .gallery__grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* Mobile: 1 kolom */
+      @media (max-width: 600px) {
+        .gallery__grid {
+          grid-template-columns: 1fr;
+          max-width: 420px;
+          margin: 0 auto;
+        }
+      }
+
+      .gallery__item {
+        position: relative;
+        border-radius: 1rem;
+        border: 0.25rem solid #10001c;
+        box-shadow: 0 0.5rem 0 0 #10001c;
+        overflow: hidden;
+        aspect-ratio: 1 / 1;
+        background-color: #e8dfc9;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+      }
+
+      .gallery__item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.9rem 0 0 #10001c;
+      }
+
+      /* Emoji placeholder kalau gambar belum ada */
+      .gallery__item::after {
+        content: "🐕";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+        z-index: 0;
+      }
+
+      .gallery__item img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+
+      .gallery__item:hover img {
+        transform: scale(1.06);
+      }
+    </style>
+    <link rel="stylesheet" href="css/style.minbd7d.css?_v=20240822014700" />
+    <link rel="shortcut icon" href="./img/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+
+  <body>
+    <div class="loader-box">
+      <span class="loader"><img src="img/loader.png" alt="Image" /></span>
+    </div>
+    <div class="wrapper">
+      <header class="header">
+        <div class="header__container">
+          <a href="#" class="header__logo"
+            ><img src="img/logo.png" alt="Logo Image"
+          /></a>
+          <div class="header__menu menu">
+            <nav class="menu__body">
+              <ul class="menu__list">
+                <li class="menu__item">
+                  <a
+                    href="#"
+                    data-goto-header
+                    data-goto=".hero"
+                    class="menu__link"
+                    >Home</a
+                  >
+                </li>
+                <li class="menu__item">
+                  <a
+                    href="#"
+                    data-goto-header
+                    data-goto=".about"
+                    class="menu__link"
+                    >About</a
+                  >
+                </li>
+                <li class="menu__item">
+                  <a
+                    href="#"
+                    data-goto-header
+                    data-goto=".tokenomics"
+                    class="menu__link"
+                    >Tokenomics</a
+                  >
+                </li>
+                <li class="menu__item">
+                  <a
+                    href="#"
+                    data-goto-header
+                    data-goto=".follow"
+                    class="menu__link"
+                    >Socials</a
+                  >
+                </li>
+              </ul>
+            </nav>
+            <button type="button" class="menu__icon icon-menu">
+              <span></span>
+            </button>
+          </div>
+          <div data-da=".menu__body, 991.98" class="header__actions">
+            <a
+              target="_blank"
+              href="https://t.me/koma_eth"
+              class="header__action button"
+              ><img src="img/icons/telegram.svg" alt="Telegram Icon" /><span
+                >Join Telegram</span
+              ></a
+            >
+          </div>
+        </div>
+      </header>
+
+      <main class="page">
+        <section
+          data-watch="navigator"
+          data-watch-threshold="0.51"
+          class="page__hero hero"
+        >
+          <div class="hero__background">
+            <span></span><span></span>
+            <img src="img/hero/okay.jpg" alt="Background Image" />
+          </div>
+          <div class="hero__container">
+            <div class="hero__content">
+              <h1 class="hero__title">
+                <img src="img/hero/title.png" alt="img" />
+                <span>柴犬コマリ</span>
+              </h1>
+              <div class="hero__actions">
+                <a
+                  target="_blank"
+                  href="https://www.dextools.io/app/ether/pair-explorer/0x2ab3fec52d820623fcf979f5a20498126343b622"
+                  rel="noopener noreferrer"
+                  class="hero__button hero__button--white"
+                  ><img src="img/dext.webp" alt="logo"
+                /></a>
+                <a
+                  target="_blank"
+                  href="https://dexscreener.com/ethereum/0x00413A4414Ce203B7650C36eA7Ff5C01Ab4076aa"
+                  class="hero__button hero__button--white"
+                >
+                  <img src="img/dex.png" alt="logo" />
+                </a>
+              </div>
+            </div>
+            <div class="hero__image">
+              <img src="img/hero/01.png" alt="Image" />
+            </div>
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section
+          data-watch="navigator"
+          data-watch-threshold="0.51"
+          class="page__about about"
+        >
+          <div class="about__container">
+            <div class="about__body">
+              <div
+                data-watch-threshold="0.6"
+                data-watch-once
+                data-watch
+                class="about__content"
+              >
+                <h2 class="about__title">About</h2>
+                <div class="about__text">
+                  Meet Komari the Shiba Inu behind @shibakoma, a viral sensation
+                  from Nagoya, Japan. 6.2 million followers and over 77.7
+                  million likes on TikTok, with videos reaching tens of millions
+                  of views. From solving puzzles to showing off that iconic
+                  Shiba smile, Komari has captured hearts across the internet.
+                  Cute. Clever. Instantly recognizable. Millions already watch
+                  Komari every day.
+                </div>
+              </div>
+              <div class="about__image">
+                <img src="img/about/01.png" alt="Image" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GALLERY — tepat di bawah about -->
+        <section class="gallery">
+          <div class="gallery__container">
+            <h2 class="gallery__title">Gallery</h2>
+            <div class="gallery__grid">
+              <div class="gallery__item">
+                <img src="/img/gallery/1.jpg" alt="Komari 1" />
+              </div>
+              <div class="gallery__item">
+                <img src="/img/gallery/2.jpg" alt="Komari 2" />
+              </div>
+              <div class="gallery__item">
+                <img src="/img/gallery/3.jpg" alt="Komari 2" />
+              </div>
+              <div class="gallery__item">
+                <img src="/img/gallery/4.jpg" alt="Komari 2" />
+              </div>
+              <div class="gallery__item">
+                <img src="/img/gallery/5.jpg" alt="Komari 2" />
+              </div>
+              <div class="gallery__item">
+                <img src="/img/gallery/6.jpg" alt="Komari 2" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          data-watch="navigator"
+          data-watch-threshold="0.51"
+          class="page__features features"
+        >
+          <div class="features__background"></div>
+          <div class="features__container">
+            <div
+              data-watch-threshold="0.6"
+              data-watch-once
+              data-watch
+              class="features__herader"
+            >
+              <h2 class="features__title">ROADMAP</h2>
+              <div class="features__text"></div>
+            </div>
+            <div
+              data-watch-threshold="0.6"
+              data-watch-once
+              data-watch
+              class="features__items"
+            >
+              <div class="features__item item-features">
+                <h3 class="item-features__title">Phase 1</h3>
+                <div class="item-features__text">
+                  - Quiet Deployment <br />
+                  <br />
+                  - Community Formation <br />
+                  <br />
+                  - Initial Liquidity burned<br />
+                  <br />
+                  - Brand Identity Revealed
+                </div>
+              </div>
+              <div class="features__item item-features">
+                <h3 class="item-features__title">Phase 2</h3>
+                <div class="item-features__text">
+                  - Marketing Campaigns<br />
+                  <br />
+                  - Community Growth<br />
+                  <br />
+                  - Strategic Alliances<br />
+                  <br />
+                  - Exchange Listings
+                </div>
+              </div>
+              <div class="features__item item-features">
+                <h3 class="item-features__title">Phase 3</h3>
+                <div class="item-features__text">
+                  - Global Recognition <br />
+                  <br />
+                  - Ecosystem Expansion<br />
+                  <br />
+                  - NFT Collection<br />
+                  <br />
+                  - Merchandise Store
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          data-watch="navigator"
+          data-watch-threshold="0.85"
+          class="page__tokenomics tokenomics"
+        >
+          <div class="tokenomics__container">
+            <div
+              data-watch-threshold="0.6"
+              data-watch-once
+              data-watch
+              class="tokenomics__header"
+            >
+              <h2 class="tokenomics__title">
+                $KOMA <br />
+                Tokeno- <br />
+                mics
+              </h2>
+              <div class="tokenomics__number">
+                <div class="tokenomics__number-body">
+                  <div class="tokenomics__number-text">0x0..6aa</div>
+                  <button
+                    type="button"
+                    class="tokenomics__number-button copy-ca-btn"
+                  >
+                    <img src="img/icons/copy.svg" alt="Icon" />
+                  </button>
+                </div>
+                <div class="tokenomics__number-bottom-text">
+                  Contract Address
+                </div>
+              </div>
+            </div>
+            <div
+              data-watch-threshold="0.6"
+              data-watch-once
+              data-watch
+              class="tokenomics__items"
+            >
+              <div class="tokenomics__item item-tokenomics">
+                <div class="item-tokenomics__title">$KOMA</div>
+                <div class="item-tokenomics__text">Symbol</div>
+              </div>
+              <div class="tokenomics__item item-tokenomics">
+                <div class="item-tokenomics__title">0/0</div>
+                <div class="item-tokenomics__text">Tax</div>
+              </div>
+              <div class="tokenomics__item item-tokenomics">
+                <div class="item-tokenomics__title">Burned</div>
+                <div class="item-tokenomics__text">Liquidity Pool</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          data-watch="navigator"
+          data-watch-threshold="1"
+          class="page__follow follow"
+        >
+          <div class="follow__container">
+            <div
+              data-watch-threshold="0.5"
+              data-watch-once
+              data-watch
+              class="follow__body"
+            >
+              <div class="follow__body-info">
+                <h2 class="follow__body-title">Follow $KOMA on social media</h2>
+                <div class="follow__body-actions">
+                  <a
+                    target="_blank"
+                    href="https://t.me/koma_eth"
+                    class="follow__body-button button button-black"
+                    ><img
+                      src="img/icons/telegram.svg"
+                      alt="Telegram Icon"
+                    /><span>Join Telegram</span></a
+                  >
+                  <a
+                    target="_blank"
+                    href="https://x.com/koma_eth"
+                    class="follow__body-button button button-black"
+                    ><img src="img/icons/x.svg" alt="Twitter Icon" /><span
+                      >Follow Twitter/X</span
+                    ></a
+                  >
+                </div>
+              </div>
+              <div class="follow__body-image">
+                <img src="img/follow/01.png" alt="Image" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer__container">
+          <div class="footer__body">
+            <div class="footer__top">
+              <a href="#" class="footer__logo"
+                ><img src="img/logo.png" alt="Logo Image"
+              /></a>
+              <div class="footer__social">
+                <a
+                  target="_blank"
+                  href="https://t.me/koma_eth"
+                  class="footer__social-item"
+                >
+                  <img src="img/icons/tel-foot.svg" alt="Icon" />
+                </a>
+                <a
+                  target="_blank"
+                  href="https://x.com/koma_eth"
+                  class="footer__social-item"
+                >
+                  <img src="img/icons/x-foot.svg" alt="Icon" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script src="js/app.minbd7d.js?_v=20240822014700"></script>
+  </body>
+</html>
